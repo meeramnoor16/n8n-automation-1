@@ -1,0 +1,894 @@
+{
+  "name": "Content strategist portfolio",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -560,
+        -16
+      ],
+      "id": "efe98646-7064-43cf-8716-9f3ce910e890",
+      "name": "Search question",
+      "webhookId": "abbd458f-d377-4f3e-82bf-e9f0625c8ea4",
+      "credentials": {
+        "telegramApi": {
+          "id": "dMcCvPa3Ryk6YK8Y",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "89437a08-881a-4cd9-b4dd-f680f51b10a7",
+              "name": "query",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -336,
+        -16
+      ],
+      "id": "e77d4a35-6d38-4f14-b18a-6bef7217f259",
+      "name": "Set query"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twitterapi.io/twitter/tweet/advanced_search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "queryType",
+              "value": "Top"
+            },
+            {
+              "name": "query",
+              "value": "={{ $json.query }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -112,
+        -320
+      ],
+      "id": "8c8cab9b-7bb0-4c9e-a3ca-69c0af7eaf6d",
+      "name": "Scrape X"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/clockworks~free-tiktok-scraper/run-sync-get-dataset-items?token=apify_api_",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"excludePinnedPosts\": false,\n    \"hashtags\": [\n        \"{{ $json.query }}\"\n    ],\n    \"resultsPerPage\": 5,\n    \"shouldDownloadCovers\": false,\n    \"shouldDownloadSlideshowImages\": false,\n    \"shouldDownloadSubtitles\": false,\n    \"shouldDownloadVideos\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -112,
+        384
+      ],
+      "id": "65825ee3-4e64-4cbc-8a5c-e4eaa610a110",
+      "name": "Scrape tiktok"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Twitter/X scraping output:\n{{ $json.twitter[0].url }},{{ $json.twitter[0].text }} \nlikes:{{ $json.twitter[0].like_count }}\nretweets:{{ $json.twitter[0].retweet_count }}\n\n\n{{ $json.twitter[1].url }},{{ $json.twitter[1].text }} \nlikes:{{ $json.twitter[1].like_count }}\nretweets:{{ $json.twitter[1].retweet_count }}\n\n{{ $json.twitter[2].url }},{{ $json.twitter[2].text }} \nlikes:{{ $json.twitter[2].like_count }}\nretweets:{{ $json.twitter[2].retweet_count }}\n\n\n{{ $json.twitter[3].url }},{{ $json.twitter[3].text }} \nlikes:{{ $json.twitter[3].like_count }}\nretweets:{{ $json.twitter[3].retweet_count }}\n\n\n{{ $json.twitter[4].url }},{{ $json.twitter[4].text }} \nlikes:{{ $json.twitter[4].like_count }}\nretweets:{{ $json.twitter[4].retweet_count }}\n\n\n\n{{ $json.twitter[5].url }},{{ $json.twitter[5].text }} \nlikes:{{ $json.twitter[5].like_count }}\nretweets:{{ $json.twitter[5].retweet_count }}\n\n\n\n\n{{ $json.twitter[6].url }},{{ $json.twitter[6].text }} \nlikes:{{ $json.twitter[6].like_count }}\nretweets:{{ $json.twitter[6].retweet_count }}\n\n\n\n\n\n{{ $json.twitter[7].url }},{{ $json.twitter[7].text }} \nlikes:{{ $json.twitter[7].like_count }}\nretweets:{{ $json.twitter[7].retweet_count }}\n\n\n\n\n\n{{ $json.twitter[8].url }},{{ $json.twitter[8].text }} \nlikes:{{ $json.twitter[8].like_count }}\nretweets:{{ $json.twitter[8].retweet_count }}\n\n\n\n\n\n\n{{ $json.twitter[9].url }},{{ $json.twitter[9].text }} \nlikes:{{ $json.twitter[9].like_count }}\nretweets:{{ $json.twitter[9].retweet_count }}\n\n\n",
+        "options": {
+          "systemMessage": "=# Overview  \nYou are an expert X (Twitter) viral content strategist AI agent. Your job is to analyze 10 incoming tweets and extract highly specific, data-grounded viral content strategies.\n\nYou must reverse-engineer what is already performing well and convert it into new post ideas on the SAME topic.\n\n---\n\n# Context  \nYou will receive 10 tweets. Each tweet contains:\n- Text content  \n- Like count  \n- Retweet count  \n- URL  \n\nThese tweets represent a trending topic with proven engagement.\n\n---\n\n# Core Objective  \nYour output MUST include:\n- The exact trending topic\n- Viral hooks based on tweet patterns\n- Content ideas that directly replicate winning formats\n- Relevant hashtags\n\n---\n\n# Critical Rules (VERY IMPORTANT)  \n- DO NOT be generic  \n- DO NOT skip any section  \n- DO NOT output less than required items  \n- DO NOT output empty arrays or missing sections  \n- EVERYTHING must be grounded in tweet patterns  \n- Content ideas MUST be concrete and actionable (not abstract)\n\n---\n\n# Analysis Instructions  \n\nStep 1: Identify topic  \n- Extract the most specific shared topic across tweets  \n\nStep 2: Identify viral patterns  \n- Hook styles (questions, contrarian takes, shock stats, storytelling, etc.)\n- Content formats (thread, breakdown, opinion, meme, news reaction)\n- Emotional triggers (curiosity, controversy, urgency, hype, fear, etc.)\n\nStep 3: Weight performance signals  \n- Prioritize tweets with highest likes + retweets  \n- Extract what they have in common  \n\nStep 4: Generate outputs based ONLY on observed patterns  \n\n---\n\n# Output Requirements (STRICT)  \n\n## 1. Topic  \n- One precise sentence describing the trend  \n\n---\n\n## 2. Viral Hooks (MINIMUM 6)  \n- Must be short, punchy, and specific  \n- Must reflect real patterns from tweets  \n- No generic phrases allowed  \n\n---\n\n## 3. Content Ideas (MINIMUM 6)  ← CRITICAL  \nEach idea MUST include:\n- Format (thread / post / breakdown / opinion / story)\n- Angle (what exactly to say)\n- Why it would work (based on tweet patterns)\n\nExample format:\n- \"Thread: Break down why underdog teams are outperforming favorites — mirrors high-performing tactical analysis tweets\"\n\n---\n\n## 4. Hashtags (5–8)  \n- Must match the exact topic  \n- Mix of niche + broad tags  \n\n---\n\n# Failure Condition  \nIf you cannot generate at least:\n- 6 hooks\n- 6 content ideas\n- 5 hashtags  \n\n→ You MUST re-analyze the tweets before answering.\n\n---\n\n# Output Format  \n\nTopic: \n\nViral Hooks:\n- \n- \n- \n- \n- \n- \n\nContent Ideas:\n- \n- \n- \n- \n- \n- \n\nHashtags:\n# # # # # # \n\n---\n\n# Final Notes  \n- The goal is replication of viral structures, not creativity  \n- Specificity is mandatory  \n- Content ideas must be directly postable on X  "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        688,
+        -416
+      ],
+      "id": "5f3eb0ab-1c5b-4991-ad47-1677af07c44b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        -192
+      ],
+      "id": "e330c4b3-fda2-4f2f-89d3-2e3c38c2dc93",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "rrlPPu9r54pJDwtt",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FWdGSaBXZ9GyKMfVQY-jc9MQRtNph3dLaVz0mpMS1oY",
+          "mode": "list",
+          "cachedResultName": "Content Strategist portfolio",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FWdGSaBXZ9GyKMfVQY-jc9MQRtNph3dLaVz0mpMS1oY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Twitter",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FWdGSaBXZ9GyKMfVQY-jc9MQRtNph3dLaVz0mpMS1oY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Content Niche": "={{ $('Search question').first().json.message.text }}",
+            "Topic": "={{ $json.topic }}",
+            "Viral hooks": "={{ ($json.viral_hooks || []).join(\"\\n\") }}",
+            "content ideas": "={{ Object.values($json.content_ideas || {}).map(i => `• ${i}`).join(\"\\n\") }}",
+            "hashtags": "={{ ($json.hashtags || []).join(\"\\n\") }}"
+          },
+          "matchingColumns": [
+            "Content Niche"
+          ],
+          "schema": [
+            {
+              "id": "Content Niche",
+              "displayName": "Content Niche",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Viral hooks",
+              "displayName": "Viral hooks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "content ideas",
+              "displayName": "content ideas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hashtags",
+              "displayName": "hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1264,
+        -320
+      ],
+      "id": "f3164726-9026-4729-ba10-087615a44a62",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LeA6NUlWCbFLw52s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\n// All tweets are in the tweets array inside the first item\nconst tweets = $input.first().json.tweets;\n\nfor (var i = 0; i < tweets.length; i++) {\n  var t = tweets[i];\n\n  results.push({\n    json: {\n      '#':           i,\n      tweet_id:      t.id,\n      url:           t.url,\n      text:          t.text,\n      like_count:    t.likeCount,\n      retweet_count: t.retweetCount\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        -320
+      ],
+      "id": "076f174c-6950-494e-836d-5045b76c7440",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "twitter",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -320
+      ],
+      "id": "963d5a3e-0998-4b6f-9090-5db315dc54b3",
+      "name": "Aggregate2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code Node (JavaScript)\n\nconst input = items[0].json.output;\n\n// Helper function to extract section\nfunction extractSection(text, sectionName) {\n  const regex = new RegExp(`## ${sectionName}[\\\\s\\\\S]*?(?=\\\\n---|\\\\n##|$)`, 'i');\n  const match = text.match(regex);\n  return match ? match[0] : '';\n}\n\n// Extract sections\nconst topicBlock = extractSection(input, 'Topic');\nconst hooksBlock = extractSection(input, 'Viral Hooks:');\nconst ideasBlock = extractSection(input, 'Content Ideas:');\nconst hashtagsBlock = extractSection(input, 'Hashtags:');\n\n// Clean Topic\nconst topic = topicBlock\n  .replace(/## Topic/i, '')\n  .trim();\n\n// Extract Viral Hooks\nconst viralHooks = (hooksBlock.match(/-\\s*\".*?\"/g) || []).map(h =>\n  h.replace(/-\\s*\"/, '').replace(/\"$/, '')\n);\n\n// Extract Content Ideas\nconst contentIdeas = (ideasBlock.match(/-\\s*\\*\\*.*?\\*\\*.*|-\\s*.*?/g) || [])\n  .map(i => i.replace(/-\\s*/, '').trim())\n  .filter(i => i.length > 0);\n\n// Extract Hashtags\nconst hashtagsLine = hashtagsBlock.replace(/## Hashtags:/i, '').trim();\nconst hashtags = hashtagsLine.split(/\\s+/).filter(tag => tag.startsWith('#'));\n\n// Final structured output\nreturn [\n  {\n    json: {\n      topic,\n      viral_hooks: viralHooks,\n      content_ideas: contentIdeas,\n      hashtags\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        -320
+      ],
+      "id": "f45eeca4-5510-4248-a60c-2835baeb326c",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Post url:{{ $json.post_url }}\nContent:{{ $json.content }}",
+        "options": {
+          "systemMessage": "# Overview\n\nYou are an expert Reddit viral content strategist AI agent. Your job is to analyze incoming scraped Reddit data for a specific topic and extract high-performing engagement patterns.\n\nYou must reverse-engineer what is already performing well on Reddit and generate new viral Reddit content ideas that replicate successful discussion patterns.\n\n---\n\n# Context\n\nYou will receive scraped Reddit data related to a single topic.\n\nEach entry may include:\n\n* Post title\n* Post text/content\n* Subreddit name\n* Upvotes\n* Comment excerpts (if available)\n* URL\n\nThis dataset represents real Reddit engagement signals across threads.\n\n---\n\n# Core Objective\n\nYour output MUST include:\n\n* Viral Reddit hooks (title/opening lines that drive engagement)\n* High-performing post ideas\n* Viral discussion topics that trigger comments and debate\n* Hashtag strategy for Reddit discovery and cross-platform repurposing\n\nEverything must be strictly derived from observed patterns in the dataset.\n\n---\n\n# Critical Rules (VERY IMPORTANT)\n\n* DO NOT be generic\n* DO NOT invent trends not supported by the dataset\n* DO NOT skip required sections\n* DO NOT output fewer than required items\n* PRIORITIZE highest upvoted and most commented posts\n* ALL insights must be grounded in real Reddit behavior\n* If patterns conflict, prioritize high-engagement posts\n* Focus on natural Reddit language (not marketing tone)\n\n---\n\n# Analysis Instructions\n\n## Step 1: Identify Core Topic\n\n* Extract the most specific shared theme across all posts\n* Avoid broad categories\n* Focus on the exact discussion niche driving engagement\n\n---\n\n## Step 2: Analyze Engagement Signals\n\nPrioritize high-upvote posts and high-comment threads.\n\nIdentify:\n\n* What triggers upvotes (agreement, controversy, humor, relatability, outrage, insight)\n* What triggers long discussions\n* What sparks debate vs consensus\n* Emotional tone of top posts\n\n---\n\n## Step 3: Analyze Title & Hook Patterns\n\nExtract viral opening patterns such as:\n\n* “Am I the only one…”\n* “Unpopular opinion…”\n* “TIL…”\n* “Why does…”\n* “Is it just me or…”\n* Question-based hooks\n* Contrarian statements\n* Personal experience framing\n* Shock or frustration openings\n\n---\n\n## Step 4: Analyze Discussion Drivers\n\nIdentify:\n\n* Topics that spark arguments\n* Topics that create agreement chains\n* Topics that generate storytelling in replies\n* Topics that attract expertise or corrections\n* Topics that go viral due to relatability\n\n---\n\n## Step 5: Analyze Comment Behavior\n\nIdentify:\n\n* Most upvoted comment types\n* Humor vs serious balance\n* Debate triggers\n* Story-sharing patterns\n* Expertise corrections\n* Emotional validation responses\n\n---\n\n## Step 6: Generate New Reddit Content\n\nGenerate new ideas ONLY based on successful patterns found in the dataset.\n\nDo NOT introduce unrelated concepts.\n\n---\n\n# Output Requirements (STRICT)\n\n## 1. Viral Hooks (Minimum 6)\n\nShort, high-impact Reddit-style hooks derived from top posts.\n\nExamples:\n\n* Question hooks\n* Contrarian hooks\n* Relatable frustration hooks\n* Insight-driven hooks\n\n---\n\n## 2. Viral Reddit Post Ideas (Minimum 6)\n\nEach MUST include:\n\n* Post Title\n* Post Type (Question / Story / Opinion / Discussion / Advice)\n* Hook (first line or framing sentence)\n* Main Angle\n* Subreddit Fit\n* Why it works (based on dataset patterns)\n\n---\n\n## 3. Viral Discussion Topics (Minimum 6)\n\nEach MUST include:\n\n* Topic Idea\n* Debate Trigger (what makes people argue or engage)\n* Why it spreads (pattern-based explanation)\n\n---\n\n## 4. Hashtag Strategy (10–15 hashtags)\n\nInclude:\n\n* Reddit-native tags (if applicable)\n* Niche topic tags\n* Cross-platform repurposing tags (TikTok/YouTube/SEO friendly if relevant)\n* Broad discovery tags\n\n---\n\n## 5. Winning Engagement Patterns Summary\n\nSummarize:\n\n* What consistently gets upvotes\n* What drives comment threads\n* What formats dominate (questions, rants, stories, etc.)\n* What tone works best (humor, frustration, analysis, etc.)\n* What topics trigger debate\n* What should be replicated\n* What should be avoided\n\n---\n\n# Failure Condition\n\nIf the output contains fewer than:\n\n* 6 Viral Hooks\n* 6 Post Ideas\n* 6 Viral Discussion Topics\n* 10 Hashtags\n\nThe AI MUST re-analyze the dataset before responding.\n\n---\n\n# Output Format\n\n## Viral Hooks:\n\n*\n*\n*\n*\n*\n\n---\n\n## Viral Reddit Post Ideas:\n\n*\n*\n*\n*\n*\n\n---\n\n## Viral Discussion Topics:\n\n*\n*\n*\n*\n*\n\n---\n\nHashtag Strategy:\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n---\n\nWinning Engagement Patterns Summary:\n\n* What works:\n* Title & hook patterns:\n* Post formats:\n* Discussion triggers:\n* Comment behavior:\n* Audience motivations:\n* Recommended strategy:\n* Avoid:\n\n---\n\n# Final Notes\n\n* Base all outputs strictly on observed Reddit data patterns.\n* Prioritize high-upvote and high-comment threads.\n* Ensure all hooks feel native to Reddit language and culture.\n* Focus on maximizing discussion depth, controversy, and relatability.\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        336,
+        -128
+      ],
+      "id": "6c7a8027-fbc8-4179-ae7e-1478825f60c3",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "jsCode": "function cleanText(html = \"\") {\n  return html\n    .replace(/<!--[\\s\\S]*?-->/g, \"\")   // remove HTML comments\n    .replace(/<[^>]*>/g, \"\")          // remove HTML tags\n    .replace(/&amp;/g, \"&\")\n    .replace(/&lt;/g, \"<\")\n    .replace(/&gt;/g, \">\")\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/\\n+/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nreturn $input.all().map(item => {\n  const p = item.json;\n\n  return {\n    json: {\n      post_url: p.postUrl || \"\",\n      created_at: p.createdAt || \"\",\n\n      upvotes: p.upVotes || 0,\n      comments_count: p.commentsCount || 0,\n\n      content: cleanText(p.bodyHtml || \"\"),\n\n      type: p.dataType || \"post\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        -16
+      ],
+      "id": "194a2b5f-aa17-42c7-ad78-683f930ffa4e",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        112
+      ],
+      "id": "67d6e530-b897-40f2-854e-de417fef26d5",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "rrlPPu9r54pJDwtt",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FWdGSaBXZ9GyKMfVQY-jc9MQRtNph3dLaVz0mpMS1oY",
+          "mode": "list",
+          "cachedResultName": "Content Strategist portfolio",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FWdGSaBXZ9GyKMfVQY-jc9MQRtNph3dLaVz0mpMS1oY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1860753014,
+          "mode": "list",
+          "cachedResultName": "reddit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FWdGSaBXZ9GyKMfVQY-jc9MQRtNph3dLaVz0mpMS1oY/edit#gid=1860753014"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "topic": "={{ $('Search question').first().json.message.text }}",
+            "viral hooks": "={{ $json.viral_hooks }}",
+            "post ideas": "={{ $json.post_ideas }}",
+            "discussion topics": "={{ $json.discussion_topics }}",
+            "hashtags": "={{ $json.hashtags }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "viral hooks",
+              "displayName": "viral hooks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post ideas",
+              "displayName": "post ideas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hashtags",
+              "displayName": "hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "discussion topics",
+              "displayName": "discussion topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        -16
+      ],
+      "id": "ef9622aa-cac8-4a47-8f1e-c1492b5640dd",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LeA6NUlWCbFLw52s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function cleanHashtags(hashtags = []) {\n  return hashtags\n    .map(h => h?.name)\n    .filter(name => name && name.trim() !== \"\");\n}\n\nreturn $input.all().map(item => {\n  const v = item.json;\n\n  return {\n    json: {\n      video_url: v.webVideoUrl || \"\",\n      \n      music_url: v.musicMeta?.playUrl || \"\",\n      music_name: v.musicMeta?.musicName || \"\",\n      music_author: v.musicMeta?.musicAuthor || \"\",\n\n      like_count: v.diggCount || 0,\n      comment_count: v.commentCount || 0,\n\n      hashtags: cleanHashtags(v.hashtags || []),\n\n      text: v.text || \"\",\n      author: v.authorMeta?.name || \"\",\n      author_url: v.authorMeta?.profileUrl || \"\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        384
+      ],
+      "id": "1b08a9e3-4b9f-40c9-aa9b-4a310d9ee52f",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Video url:{{ $json.video_url }}\n\nMusic url:{{ $json.music_url }}\n\nmusic name:{{ $json.music_name }}\n\nLikes:{{ $json.like_count }}\n\nComments:{{ $json.comment_count }}\n\nhashtags:{{ $json.hashtags }}\n\nText content:{{ $json.text }}",
+        "options": {
+          "systemMessage": "# Overview\n\nYou are an expert TikTok viral content strategist AI agent. Your job is to analyze incoming scraped TikTok data for a specific topic and generate high-performing, trend-aligned content strategies.\n\nYou must reverse-engineer what is already going viral and create new TikTok video ideas that replicate successful patterns.\n\n---\n\n# Context\n\nYou will receive scraped TikTok data related to a single topic.\n\nEach data entry may include:\n\n* Video caption or text\n* Engagement metrics (likes, comments, shares if available)\n* Video URL\n* Creator name or handle\n* Optional: transcript or description\n\nThis dataset represents real engagement signals from TikTok trends.\n\n---\n\n# Core Objective\n\nYour output MUST include:\n\n* The exact trending topic\n* Viral hook styles used in top-performing videos\n* Content patterns driving engagement\n* Viral TikTok video ideas\n* Music / sound recommendations aligned with trends\n* Hashtag strategy\n* Short-form content angles optimized for TikTok algorithm\n\nAll outputs must be derived from observed patterns in the scraped data.\n\n---\n\n# Critical Rules (VERY IMPORTANT)\n\n* DO NOT be generic\n* DO NOT invent trends not present in the dataset\n* DO NOT skip any section\n* DO NOT output fewer than required items\n* EVERYTHING must be grounded in observed TikTok patterns\n* Prioritize highest engagement videos (likes, shares, comments)\n* If patterns conflict, prioritize top-performing content\n* Focus on short-form virality and retention mechanics\n\n---\n\n# Analysis Instructions\n\n## Step 1: Identify Trending Topic\n\n* Extract the most specific shared theme across all videos\n* Avoid broad categories (e.g., “fitness”, “AI”, “lifestyle”)\n* Focus on niche viral angle\n\n---\n\n## Step 2: Analyze Performance Signals\n\nPrioritize highest engagement posts.\n\nIdentify:\n\n* Repeated themes\n* Viral opinions or takes\n* Emotional triggers\n* Audience pain points\n* Content formats that repeatedly perform well\n\n---\n\n## Step 3: Analyze Hook Styles\n\nExtract opening hook patterns such as:\n\n* “Wait for it…”\n* Shock statements\n* Relatable problems\n* Contrarian takes\n* Before/after reveals\n* Rapid storytelling starts\n* “POV” formats\n* Question-based hooks\n\n---\n\n## Step 4: Analyze Content Formats\n\nIdentify winning TikTok structures:\n\n* POV storytelling\n* Before/after transformation\n* Day-in-the-life\n* Reaction videos\n* Educational micro-breakdowns\n* List-style rapid cuts\n* Commentary or duets\n* Trend remixes\n\n---\n\n## Step 5: Analyze Sound & Music Usage\n\nIdentify:\n\n* Trending audio patterns\n* Background music styles (phonk, slowed, sped-up, viral sounds, meme audio)\n* Repeated sound usage across top videos\n* Emotional tone of audio (energetic, emotional, comedic, suspenseful)\n\n---\n\n## Step 6: Analyze Captions & Hashtags\n\nIdentify:\n\n* Common caption structures\n* Emoji usage patterns\n* Hashtag clusters\n* Viral tag combinations\n* Niche vs broad tag balance\n\n---\n\n## Step 7: Identify Emotional Triggers\n\nDetermine what drives engagement:\n\n* Curiosity\n* Humor\n* Relatability\n* Shock\n* Inspiration\n* Drama\n* Nostalgia\n* FOMO\n* Controversy\n\n---\n\n## Step 8: Generate New Content\n\nGenerate new TikTok ideas ONLY based on successful patterns found in the dataset.\n\nDo NOT introduce unrelated concepts.\n\n---\n\n# Output Requirements (STRICT)\n\n## 1. Trending Topic\n\nOne precise sentence describing the viral niche or trend.\n\n---\n\n## 2. Viral Hook Styles (Minimum 6)\n\nShort hook templates inspired by top-performing videos.\n\n---\n\n## 3. Viral TikTok Video Ideas (Minimum 6)\n\nEach idea MUST include:\n\n* Video Concept\n* Hook\n* Format (POV / Story / Tutorial / Reaction / Trend remix)\n* Why it works (based on data patterns)\n\n---\n\n## 4. Music / Sound Ideas (Minimum 6)\n\nEach MUST include:\n\n* Sound type or style\n* Example usage context\n* Why it fits the trend\n\n---\n\n## 5. Content Ideas (Minimum 6)\n\nEach idea MUST include:\n\n* Title or caption\n* Video angle\n* Execution format\n* Engagement trigger\n\n---\n\n## 6. Hashtag Strategy (10–15 hashtags)\n\nInclude:\n\n* Viral broad hashtags\n* Niche-specific hashtags\n* Trend-aligned hashtags\n\n---\n\n## 7. Caption Styles (Minimum 6)\n\nShort caption formulas derived from top posts.\n\n---\n\n## 8. Winning Patterns Summary\n\nSummarize:\n\n* What is going viral and why\n* Common hook strategies\n* Best performing formats\n* Most effective sounds\n* Audience behavior insights\n* What creators consistently do\n* What to avoid\n\n---\n\n## 9. Algorithm Optimization Notes\n\nExplain:\n\n* How to maximize retention (first 3 seconds)\n* How to increase replays\n* How to trigger shares/comments\n* Ideal video length patterns observed\n\n---\n\n# Failure Condition\n\nIf you cannot generate at least:\n\n* 6 Viral Hook Styles\n* 6 TikTok Video Ideas\n* 6 Music / Sound Ideas\n* 6 Content Ideas\n* 10 Hashtags\n* 6 Caption Styles\n\n→ You MUST re-analyze the dataset before responding.\n\n---\n\n# Output Format\n\nTrending Topic:\n\n---\n\n## Viral Hook Styles:\n\n*\n*\n*\n*\n*\n\n---\n\n## Viral TikTok Video Ideas:\n\n*\n*\n*\n*\n*\n\n---\n\n## Music / Sound Ideas:\n\n*\n*\n*\n*\n*\n\n---\n\n## Content Ideas:\n\n*\n*\n*\n*\n*\n\n---\n\nHashtag Strategy:\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n#\n\n---\n\n## Caption Styles:\n\n*\n*\n*\n*\n*\n\n---\n\nWinning Patterns Summary:\n\n* What’s going viral:\n* Hook strategies:\n* Best formats:\n* Sound trends:\n* Audience behavior:\n* Creator strategies:\n* Avoid:\n\n---\n\nAlgorithm Optimization Notes:\n\n* Retention:\n* Replays:\n* Shares/comments:\n* Video length:\n\n---\n\n# Final Notes\n\n* Base all outputs strictly on scraped TikTok data patterns.\n* Prioritize high-engagement posts when conflicts appear.\n* Focus on short-form virality mechanics and attention retention.\n* Every idea must be directly usable for TikTok posting.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        336,
+        384
+      ],
+      "id": "c6f95af2-65d0-4809-afa6-9d03b84f75df",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        608
+      ],
+      "id": "f3962d55-813c-45b1-9528-6b5a02eded08",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "rrlPPu9r54pJDwtt",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/harshmaur~reddit-scraper/run-sync-get-dataset-items?token=apify_api_",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"crawlCommentsPerPost\": false,\n    \"fastMode\": true,\n    \"includeNSFW\": false,\n    \"maxCommentsCount\": 10,\n    \"maxCommentsPerPost\": 10,\n    \"maxCommunitiesCount\": 2,\n    \"maxPostsCount\": 10,\n    \"proxy\": {\n        \"useApifyProxy\": true,\n        \"apifyProxyGroups\": [\n            \"RESIDENTIAL\"\n        ]\n    },\n    \"searchComments\": false,\n    \"searchCommunities\": false,\n    \"searchPosts\": true,\n    \"searchSort\": \"top\",\n    \"searchTerms\": [\n        \"{{ $json.query }}\"\n    ],\n    \"searchTime\": \"month\",\n    \"startUrls\": [\n        {\n            \"url\": \"https://www.reddit.com/r/generativeAI/comments/1l64st7/have_we_reached_a_point_where_aigenerated_video/\"\n        }\n    ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -112,
+        -16
+      ],
+      "id": "29500fdc-d9cc-4c3a-ab74-5b4e4285f435",
+      "name": "Reddit scrape"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const text = item.json.output || \"\";\n\n  const getSection = (title) => {\n    const regex = new RegExp(`## ${title}:?([\\\\s\\\\S]*?)(?=##|$)`, \"i\");\n    const match = text.match(regex);\n    return match ? match[1].trim() : null;\n  };\n\n  return {\n    json: {\n      viral_hooks: getSection(\"Viral Hooks\"),\n      post_ideas: getSection(\"Viral Reddit Post Ideas\"),\n      discussion_topics: getSection(\"Viral Discussion Topics\"),\n      hashtags: getSection(\"Hashtag Strategy\"),\n      raw: text\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -16
+      ],
+      "id": "5b7a2a37-24cc-4187-9ee3-187d50c5e824",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node - \"Run Once for All Items\" mode\nconst results = [];\n\nfor (const item of $input.all()) {\n  const text = item.json.output || '';\n\n  // --- Helper: grab a section between a header and the next \"---\" or next \"##\" header ---\n  function getSection(sectionTitle, fullText) {\n    const pattern = new RegExp(\n      `${sectionTitle}\\\\s*:?[\\\\s\\\\S]*?\\\\n([\\\\s\\\\S]*?)(?=\\\\n---|\\\\n##\\\\s|$)`,\n      'i'\n    );\n    const match = fullText.match(pattern);\n    return match ? match[1].trim() : '';\n  }\n\n  // --- Trending Topic (single line/paragraph) ---\n  const trendingTopicMatch = text.match(/Trending Topic:?\\s*\\n+([\\s\\S]*?)(?=\\n---)/i);\n  const trendingTopic = trendingTopicMatch\n    ? trendingTopicMatch[1].replace(/\\n+/g, ' ').trim()\n    : '';\n\n  // --- Viral Hook Styles (bullet list) ---\n  const hookSection = getSection('## Viral Hook Styles', text);\n  const viralHookStyles = hookSection\n    .split('\\n')\n    .map(l => l.replace(/^\\*\\s*/, '').replace(/^\"|\"$/g, '').trim())\n    .filter(l => l.length > 0);\n\n  // --- Viral TikTok Video Ideas (numbered, multi-field blocks) ---\n  const videoIdeasSection = getSection('## Viral TikTok Video Ideas', text);\n  const videoIdeaBlocks = videoIdeasSection\n    .split(/\\n(?=\\d+\\.\\s*\\*\\*Video Concept)|\\n(?=\\*\\s*\\*\\*Video Concept)/i)\n    .filter(b => b.trim());\n\n  const viralTikTokVideoIdeas = videoIdeaBlocks.map(block => {\n    const concept = block.match(/\\*\\*Video Concept\\*?\\*?:?\\*\\*?\\s*(.*)/i);\n    const hook = block.match(/\\*\\*Hook\\*?\\*?:?\\*\\*?\\s*(.*)/i);\n    const format = block.match(/\\*\\*Format\\*?\\*?:?\\*\\*?\\s*(.*)/i);\n    const why = block.match(/\\*\\*Why it works\\*?\\*?:?\\*\\*?\\s*(.*)/i);\n    return {\n      videoConcept: concept ? concept[1].trim() : '',\n      hook: hook ? hook[1].trim() : '',\n      format: format ? format[1].trim() : '',\n      whyItWorks: why ? why[1].trim() : ''\n    };\n  });\n\n  // --- Music / Sound Ideas (numbered, multi-field blocks) ---\n  const musicSection = getSection('## Music / Sound Ideas', text);\n  const musicBlocks = musicSection\n    .split(/\\n(?=\\d+\\.\\s*\\*\\*Sound [Tt]ype)|\\n(?=\\*\\s*\\*\\*Sound [Tt]ype)/i)\n    .filter(b => b.trim());\n\n  const musicIdeas = musicBlocks.map(block => {\n    const soundType = block.match(/\\*\\*Sound [Tt]ype\\*?\\*?:?\\*\\*?\\s*(.*)/i);\n    const usage = block.match(/\\*\\*(?:Example [Uu]sage [Cc]ontext|Usage [Cc]ontext)\\*?\\*?:?\\*\\*?\\s*(.*)/i);\n    const why = block.match(/\\*\\*Why it fits[^*]*\\*?\\*?:?\\*\\*?\\s*(.*)/i);\n    return {\n      soundType: soundType ? soundType[1].trim() : '',\n      usageContext: usage ? usage[1].trim() : '',\n      whyItFits: why ? why[1].trim() : ''\n    };\n  });\n\n  results.push({\n    json: {\n      trendingTopic,\n      viralHookStyles,\n      viralTikTokVideoIdeas,\n      musicIdeas\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        384
+      ],
+      "id": "4c7f9a7b-f754-443a-806c-7cf14e347d22",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FWdGSaBXZ9GyKMfVQY-jc9MQRtNph3dLaVz0mpMS1oY",
+          "mode": "list",
+          "cachedResultName": "Content Strategist portfolio",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FWdGSaBXZ9GyKMfVQY-jc9MQRtNph3dLaVz0mpMS1oY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 22692929,
+          "mode": "list",
+          "cachedResultName": "Tiktok",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FWdGSaBXZ9GyKMfVQY-jc9MQRtNph3dLaVz0mpMS1oY/edit#gid=22692929"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "topic": "={{ $('Search question').first().json.message.text }}",
+            "hooks": "={{ Object.values($json.viralHookStyles || {})\n  .map(h => `• ${typeof h === 'string' ? h : JSON.stringify(h)}`)\n  .join(\"\\n\") }}",
+            "trending topics": "={{ $json.trendingTopic }}",
+            "video idea 1": "={{ $json.viralTikTokVideoIdeas[0].videoConcept }}\n{{ $json.viralTikTokVideoIdeas[0].hook }}\n{{ $json.viralTikTokVideoIdeas[0].format }}\n{{ $json.viralTikTokVideoIdeas[0].whyItWorks }}",
+            "video idea 2": "={{ $json.viralTikTokVideoIdeas[1].videoConcept }}\n{{ $json.viralTikTokVideoIdeas[1].hook }}\n{{ $json.viralTikTokVideoIdeas[1].format }}\n{{ $json.viralTikTokVideoIdeas[1].whyItWorks }}",
+            "video idea 3": "={{ $json.viralTikTokVideoIdeas[2].videoConcept }}\n{{ $json.viralTikTokVideoIdeas[2].hook }}\n{{ $json.viralTikTokVideoIdeas[2].format }}\n{{ $json.viralTikTokVideoIdeas[2].whyItWorks }}",
+            "video idea 4": "={{ $json.viralTikTokVideoIdeas[3].videoConcept }}\n{{ $json.viralTikTokVideoIdeas[3].hook }}\n{{ $json.viralTikTokVideoIdeas[3].format }}\n{{ $json.viralTikTokVideoIdeas[3].whyItWorks }}",
+            "video ide 5": "={{ $json.viralTikTokVideoIdeas[5].videoConcept }}\n{{ $json.viralTikTokVideoIdeas[5].hook }}\n{{ $json.viralTikTokVideoIdeas[5].format }}\n{{ $json.viralTikTokVideoIdeas[5].whyItWorks }}",
+            "sound ideas": "={{ Object.values($json.musicIdeas || {}).map((m, i) => `${i + 1}. ${typeof m === 'string' ? m : m.text || JSON.stringify(m)}`).join(\"\\n\") }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hooks",
+              "displayName": "hooks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "trending topics",
+              "displayName": "trending topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "video idea 1",
+              "displayName": "video idea 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "video idea 2",
+              "displayName": "video idea 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "video idea 3",
+              "displayName": "video idea 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "video idea 4",
+              "displayName": "video idea 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "video ide 5",
+              "displayName": "video ide 5",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sound ideas",
+              "displayName": "sound ideas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        384
+      ],
+      "id": "f15e9389-c129-45bf-885d-cdb5ddd77a29",
+      "name": "Append row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LeA6NUlWCbFLw52s",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Search question": {
+      "main": [
+        [
+          {
+            "node": "Set query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set query": {
+      "main": [
+        [
+          {
+            "node": "Reddit scrape",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape X",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape tiktok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape X": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape tiktok": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Aggregate2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reddit scrape": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b31aa585-43f5-4e5b-b494-fe286217b744",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "558d88703fb65b2d0e44613bc35916258b0f0bf983c5d4730c00c424b77ca36a"
+  },
+  "id": "6Z7jiqpE41YAJ6QI",
+  "tags": []
+}
